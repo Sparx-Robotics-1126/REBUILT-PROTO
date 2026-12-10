@@ -1,8 +1,16 @@
 package org.team1126.robot.subsystems;
 
-import com.ctre.phoenix6.CANBus;
+import java.util.function.DoubleSupplier;
+
+import org.team1126.lib.tunable.TunableTable;
+import org.team1126.lib.tunable.Tunables;
+import org.team1126.lib.tunable.Tunables.TunableDouble;
+import org.team1126.lib.util.command.GRRSubsystem;
+import org.team1126.lib.util.vendors.PhoenixUtil;
+
 import com.ctre.phoenix6.Orchestra;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
@@ -14,12 +22,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 
-import org.team1126.lib.tunable.TunableTable;
-import org.team1126.lib.tunable.Tunables;
-import org.team1126.lib.tunable.Tunables.TunableDouble;
-import org.team1126.lib.util.command.GRRSubsystem;
-import org.team1126.lib.util.vendors.PhoenixUtil;
-
 public final class KrakenTest extends GRRSubsystem {
 
     private static final TunableTable tunables = Tunables.getNested("kraken");
@@ -30,8 +32,8 @@ public final class KrakenTest extends GRRSubsystem {
 
    public KrakenTest() {
         motor = new TalonFX(15); // or the name your CTRE docs use for the roboRIO bus
-     this.motorVelocity = tunables.value("velocity", 0.254);
-     this.motorPosition = tunables.value("position", .25);
+     this.motorVelocity = tunables.value("velocity", 1.00);
+     this.motorPosition = tunables.value("position", 999999999999.0);
 
  configureMotor();
 
@@ -50,17 +52,17 @@ public final class KrakenTest extends GRRSubsystem {
     SmartDashboard.putNumber("Motor Velocity", motorVelocity.get());
     SmartDashboard.putNumber("Current Velocity", motor.get());
     SmartDashboard.putNumber("Motor Position", motor.getPosition().getValueAsDouble() );
-   SmartDashboard.putBoolean("At Target", motor.getMotionMagicAtTarget().getValue());
+    SmartDashboard.putBoolean("At Target", motor.getMotionMagicAtTarget().getValue());
    }
 
- public Command spinMotor() {
+ public Command spinMotor(DoubleSupplier distanceSpeed) {
         return commandBuilder("Intake.runState()")
             .onExecute(() -> {
-               var maxVelocity = new MotionMagicVelocityVoltage(motorVelocity.get())
-               .withAcceleration(100);
+            //    var maxVelocity = new MotionMagicVelocityVoltage().
+            //    .withAcceleration(100);
 
-               motor.setControl(maxVelocity);
-
+               motor.setControl(new DutyCycleOut(distanceSpeed.getAsDouble()));
+                SmartDashboard.putNumber("Current Acceleration", motor.getAcceleration().getValueAsDouble());
                 // motorVelocityControl.withVelocity(motorVelocity.get());
                 // if (Math.abs(motorVelocityControl.Velocity) > 1e-6) {
                 //     motor.setControl(motorVelocityControl);
@@ -129,5 +131,18 @@ public Command zeroMotorPositionCommand() {
  motor.getConfigurator().apply(config);
         PhoenixUtil.run(() -> motor.clearStickyFaults());
         PhoenixUtil.run(() -> motor.getConfigurator().apply(config));
+    }
+
+ public Command distanceBalance(DoubleSupplier distance) {
+        return commandBuilder("Intake.runState()")
+            .onExecute(() -> {
+               var maxVelocity = new MotionMagicVoltage(distance.getAsDouble());
+
+               motor.setControl(maxVelocity);
+
+            })
+            .onEnd(() -> {
+                motor.stopMotor();
+            });
     }
 }

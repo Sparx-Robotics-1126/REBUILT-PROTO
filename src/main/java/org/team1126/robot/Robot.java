@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import org.team1126.lib.logging.LoggedRobot;
 import org.team1126.lib.logging.Profiler;
 import org.team1126.robot.commands.Routines;
+import org.team1126.robot.subsystems.CookieFinder;
 import org.team1126.robot.subsystems.KrakenTest;
 import org.team1126.robot.subsystems.Lights;
 import org.team1126.robot.subsystems.MotorSubsystem;
@@ -27,15 +28,15 @@ public final class Robot extends LoggedRobot {
     private final CommandScheduler scheduler = CommandScheduler.getInstance();
 
     public final Lights lights;
-    private final Orchestra orchestra;
+    // private final Orchestra orchestra;
     // public final Swerve swerve;
     //
-    // public final CookieFinder cookieFinder;
+    public final CookieFinder cookieFinder;
 
     // public final MotorSubsystem motorSub;
 
     // public final ReefSelection selection;
-// public final KrakenTest krakenTest;
+    public final KrakenTest krakenTest;
     public final Routines routines;
     // public final Autos autos;
 
@@ -55,12 +56,12 @@ public final class Robot extends LoggedRobot {
         // PhoenixUtil.disableDaemons();
 
         // Initialize subsystems
-          orchestra = new Orchestra();
+        //   orchestra = new Orchestra();
         lights = new Lights();
-        // krakenTest = new KrakenTest();
+        krakenTest = new KrakenTest();
         // krakenTest.applyOrchestra(orchestra);
         // swerve = new Swerve();
-        // cookieFinder = new CookieFinder();
+        cookieFinder = new CookieFinder();
 
         // motorSub = new MotorSubsystem();
 
@@ -73,13 +74,16 @@ public final class Robot extends LoggedRobot {
 
         // Initialize controllers
         driver = new CommandXboxController(Constants.DRIVER);
-        // driver.a().whileTrue(krakenTest.positionMotor());
-        // driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
-        driver.b().onTrue(playMusic("holydriver").ignoringDisable(true));
+        driver.a().whileTrue(krakenTest.positionMotor());
+        driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
+        driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
+        // driver.b().whileTrue(krakenTest.distanceBalance(() -> cookieFinder.getSensor().getDistance().getValueAsDouble() - .02));
+        // driver.b().onTrue(playMusic("holydriver").ignoringDisable(true));
         // coDriver = new CommandXboxController(Constants.CO_DRIVER);
 
         // Set default commands
         // swerve.setDefaultCommand(swerve.drive(this::driverX, this::driverY, this::driverAngular));
+        // krakenTest.setDefaultCommand(krakenTest.distanceBalance(() -> cookieFinder.getSensor().getDistance().getValueAsDouble() * 1.5));
 
         // Create triggers
         // Trigger allowGoosing = coDriver.a().negate();
@@ -148,10 +152,10 @@ public final class Robot extends LoggedRobot {
         // driver.b().whileTrue(routines.selfDriveLights());
         // replaced colorCyclingChase binding with alliance fade on X button
         // Original: driver.x().whileTrue(lights.sides.colorCyclingChase(...));
-    driver.x().whileTrue(parallel(
-        lights.sides.fadeAllianceSlow(),
-        lights.topLeftBottom.fadeAllianceSlow(),
-        lights.topRightBottom.fadeAllianceSlow()));
+    // driver.x().whileTrue(parallel(
+    //     lights.sides.fadeAllianceSlow(),
+    //     lights.topLeftBottom.fadeAllianceSlow(),
+    //     lights.topRightBottom.fadeAllianceSlow()));
 
         // Pair bumpers: left = moving intake (rev=false), right = moving intake (rev=true)
     driver.leftBumper().whileTrue(parallel(
@@ -200,26 +204,28 @@ public final class Robot extends LoggedRobot {
         //SmartDashboard.putBoolean("Motor_Stalled", motorSub.isStalled());
         Profiler.run("lights", lights::update);
     }
+private double getDistance(){
+    return cookieFinder.getDistance();
+}
 
+    // public Command playMusic(String song) {
+    //     return runEnd(
+    //         () -> {
+    //             if (!orchestra.isPlaying()) {
+    //                 sing(song);
+    //             }
+    //         },
+    //         orchestra::stop
+    //     )
+    //         .until(DriverStation::isEnabled)
+    //         .ignoringDisable(true);
+    //     // orchestra.loadMusic(song);
+    //     // return run(() -> orchestra.play()).withName("Swerve.playMusic(" + song + ")");
+    // }
 
-    public Command playMusic(String song) {
-        return runEnd(
-            () -> {
-                if (!orchestra.isPlaying()) {
-                    sing(song);
-                }
-            },
-            orchestra::stop
-        )
-            .until(DriverStation::isEnabled)
-            .ignoringDisable(true);
-        // orchestra.loadMusic(song);
-        // return run(() -> orchestra.play()).withName("Swerve.playMusic(" + song + ")");
-    }
-
-    public void sing(String song) {
-        orchestra.loadMusic(song + ".chrp");
-        System.out.println("Playing " + song);
-        orchestra.play();
-    }
+    // public void sing(String song) {
+    //     orchestra.loadMusic(song + ".chrp");
+    //     System.out.println("Playing " + song);
+    //     orchestra.play();
+    // }
 }

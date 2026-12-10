@@ -4,6 +4,9 @@ import com.ctre.phoenix6.configs.CANrangeConfigurator;
 import com.ctre.phoenix6.hardware.CANrange;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
+import java.util.function.DoubleSupplier;
+
 import org.team1126.lib.tunable.Tunables;
 import org.team1126.lib.tunable.Tunables.TunableDouble;
 import org.team1126.lib.util.command.GRRSubsystem;
@@ -49,7 +52,9 @@ public class CookieFinder extends GRRSubsystem {
     public void setConfigurator(CANrangeConfigurator configurator) {
         this.configurator = configurator;
     }
-
+public double getDistance(){
+    return sensor.getDistance().getValueAsDouble();
+}
     @Override
     public void periodic() {
         // This method will be called once per scheduler run
