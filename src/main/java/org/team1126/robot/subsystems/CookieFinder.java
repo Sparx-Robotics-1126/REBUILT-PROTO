@@ -5,6 +5,7 @@ import com.ctre.phoenix6.hardware.CANrange;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import org.team1126.lib.tunable.Tunables;
@@ -29,7 +30,7 @@ public class CookieFinder extends GRRSubsystem {
         this.sensor = new CANrange(36);
         this.configurator = sensor.getConfigurator();
         this.count = 0;
-        this.threshold.set(.39);
+        this.threshold.set(.2);
     }
 
     /**
@@ -54,6 +55,9 @@ public class CookieFinder extends GRRSubsystem {
     }
 public double getDistance(){
     return sensor.getDistance().getValueAsDouble();
+}
+public boolean inRange() {
+    return (sensor.getDistance().getValueAsDouble() < this.threshold.get());
 }
     @Override
     public void periodic() {

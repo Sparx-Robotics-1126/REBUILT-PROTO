@@ -7,6 +7,7 @@ import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.epilogue.NotLogged;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -77,6 +78,7 @@ public final class Robot extends LoggedRobot {
         driver.a().whileTrue(krakenTest.positionMotor());
         driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
         driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
+        driver.b().whileTrue(lights.topLeftBottom.setColor(Lights.Color.GOOSE, cookieFinder::inRange));
         // driver.b().whileTrue(krakenTest.distanceBalance(() -> cookieFinder.getSensor().getDistance().getValueAsDouble() - .02));
         // driver.b().onTrue(playMusic("holydriver").ignoringDisable(true));
         // coDriver = new CommandXboxController(Constants.CO_DRIVER);
@@ -114,9 +116,9 @@ public final class Robot extends LoggedRobot {
         RobotModeTriggers.autonomous().whileTrue(routines.selfDriveLights());
         lights.topLeftBottom.setDefaultCommand(lights.topLeftBottom.setSolidRed());
         lights.topLeftTop.setDefaultCommand(lights.topLeftTop.setSolidRed());
-        lights.topRightBottom.setDefaultCommand(lights.topRightBottom.setSolidRed());
-        lights.topRightTop.setDefaultCommand(lights.topRightTop.setSolidRed());
-        lights.sides.setDefaultCommand(lights.sides.setSolidRed());
+        // lights.topRightBottom.setDefaultCommand(lights.topRightBottom.setColor(Lights.Color.BAD_LOCATION));
+        // lights.topRightTop.setDefaultCommand(lights.topRightTop.setColor(Lights.Color.BURNT_ORANGE));
+        // lights.sides.setDefaultCommand(lights.sides.setColor(Lights.Color.AQUA));
         //  lights.sides.setDefaultCommand(lights.sides.levelSelection(selection.isL4()));
 
         // Disable loop overrun warnings from the command
@@ -132,7 +134,7 @@ public final class Robot extends LoggedRobot {
         // driver.y().whileTrue(motorSub.extendIntakeTest());
         // driver.a().whileTrue(motorSub.retrackIntakeTest());
 
-        driver.povUp().whileTrue(lights.sides.lightningMcQueenChase());
+        // driver.povUp().whileTrue(lights.sides.lightningMcQueenChase());
         //driver.povDown().whileTrue(lights.rainbow());
     driver.povLeft().whileTrue(parallel(
         lights.topLeftTop.convergeToMiddle(Lights.Color.SHOOTING),
@@ -200,13 +202,22 @@ public final class Robot extends LoggedRobot {
 
     @Override
     public void robotPeriodic() {
-        Profiler.run("scheduler", scheduler::run);
+         Profiler.run("scheduler", scheduler::run);
         //SmartDashboard.putBoolean("Motor_Stalled", motorSub.isStalled());
         Profiler.run("lights", lights::update);
+
+        // SmartDashboard.putBoolean("in Range?", cookieFinder.inRange());
+        // if (cookieFinder.inRange()) {
+        //     SmartDashboard.putString("workig", "workin");
+        //     lights.topLeftBottom.setColor(Lights.Color.GOOSE);
+        //     lights.topLeftTop.setColor(Lights.Color.GOOSE);
+        // }
+        // else {
+        //     SmartDashboard.putString("workig", "notworkh");
+        //     lights.topLeftBottom.setColor(Lights.Color.YELLOW);
+        //     lights.topLeftTop.setColor(Lights.Color.ORANGE);
+        // }
     }
-private double getDistance(){
-    return cookieFinder.getDistance();
-}
 
     // public Command playMusic(String song) {
     //     return runEnd(

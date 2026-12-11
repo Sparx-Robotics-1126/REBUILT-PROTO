@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
@@ -51,90 +52,31 @@ public final class Lights {
     private static final TunableTable tunables = Tunables.getNested("lights");
 
     public static enum Color {
-        LEVEL(255, 255, 255),
-        HAS_CORAL(255, 255, 255),
+        // funny colors
         GOOSE(255, 255, 255),
-        SCORED(0, 255, 0),
         GOOSE_ASSASSINATION(255, 0, 0),
-        BLUE(0, 10, 255),
+
+        // actual colors
         RED(255, 0, 0),
+        ORANGE(255, 140, 0),
+        YELLOW(255, 245, 0),
+        GREEN(0, 255, 0),
+        BLUE(0, 0, 255),
+        INDIGO(75, 0, 130),
+        PURPLE(170, 0, 255),
+        PINK(255, 0, 216),
+        BROWN(99, 56, 2),
+        CYAN(0, 255, 224),
+        AQUA(33, 110, 100),
+        OFF(0, 0, 0),
+        
+        // game colors
+        SCORED(0, 255, 0),
         NO_DS(255, 0, 255),
         NO_TAGS(255, 0, 0),
         BAD_LOCATION(255, 144, 0),
         BAD_ROTATION(255, 32, 0),
-        SHOOTING(255, 215, 0),
-        PURPLE(200, 0, 255),
-        CYAN(0, 255, 255),
-        LIME(0, 255, 0),
-        MAGENTA(255, 0, 255),
-        ORANGE(255, 165, 0),
-        PINK(255, 192, 203),
-        TURQUOISE(64, 224, 208),
-        GOLD(255, 215, 0),
-        CORAL(255, 127, 80),
-        SKY_BLUE(135, 206, 235),
-        GREEN(0, 128, 0),
-        TEAL(0, 128, 128),
-        INDIGO(75, 0, 130),
-        LIME_GREEN(50, 205, 50),
-        WHITE(255, 255, 255),
-        BLACK(0, 0, 0),
-        GRAY(128, 128, 128),
-        SILVER(192, 192, 192),
-        DARK_RED(139, 0, 0),
-        DARK_GREEN(0, 100, 0),
-        DARK_BLUE(0, 0, 139),
-        DARK_CYAN(0, 139, 139),
-        DARK_MAGENTA(139, 0, 139),
-        LIGHT_RED(255, 99, 71),
-        LIGHT_GREEN(144, 238, 144),
-        LIGHT_BLUE(173, 216, 230),
-        LIGHT_CYAN(224, 255, 255),
-        LIGHT_GRAY(211, 211, 211),
-        LIGHT_YELLOW(255, 255, 224),
-        LIGHT_PINK(255, 182, 193),
-        LIGHT_ORANGE(255, 200, 124),
-        LIME_YELLOW(50, 205, 50),
-        SPRING_GREEN(0, 255, 127),
-        AQUA(0, 255, 255),
-        NAVY(0, 0, 128),
-        MAROON(128, 0, 0),
-        OLIVE(128, 128, 0),
-        PURPLE_DARK(128, 0, 128),
-        FOREST_GREEN(34, 139, 34),
-        SEA_GREEN(46, 139, 87),
-        STEEL_BLUE(70, 130, 180),
-        ROYAL_BLUE(65, 105, 225),
-        SLATE_BLUE(106, 90, 205),
-        MIDNIGHT_BLUE(25, 25, 112),
-        CRIMSON(220, 20, 60),
-        SCARLET(255, 36, 0),
-        SALMON(250, 128, 114),
-        ORANGE_RED(255, 69, 0),
-        TOMATO(255, 99, 71),
-        KHAKI(240, 230, 200),
-        WHEAT(245, 222, 179),
-        BEIGE(245, 245, 220),
-        LAVENDER(230, 230, 250),
-        PLUM(221, 160, 221),
-        ORCHID(218, 112, 214),
-        VIOLET(238, 130, 238),
-        THISTLE(216, 191, 216),
-        ROSE(255, 0, 127),
-        HOT_PINK(255, 105, 180),
-        DEEP_PINK(255, 20, 147),
-        CHARTREUSE(127, 255, 0),
-        DARK_ORANGE(255, 140, 0),
-        BURNT_ORANGE(204, 85, 0),
-        RUST(183, 65, 14),
-        BROWN(165, 42, 42),
-        SADDLE_BROWN(139, 69, 19),
-        CHOCOLATE(210, 105, 30),
-        PERU(205, 133, 63),
-        SANDY_BROWN(244, 164, 96),
-        DARK_GOLDENROD(184, 134, 11),
-        GOLDENROD(218, 165, 32),
-        OFF(0, 0, 0);
+        SHOOTING(255, 215, 0);
 
         private final TunableInteger r;
         private final TunableInteger g;
@@ -268,51 +210,59 @@ public final class Lights {
                 .withName("Lights.Sides.setSolidRed()");
         }
 
-        public Command shooting() {
+        public Command setColor(Color myColor) {
             return commandBuilder()
-                .onExecute(() -> {
-                    for (int i = 0; i < LENGTH; i++) {
-                        for (int j = 0; j <= 1; j++) {
-                            boolean blink = true; // selection.isScoring() && (selection.isLeft() ? 0 : 1) == j;
-
-                            if ((blink ? RobotController.getRSLState() : true) && i < ((28 / 4) * 1)) {
-                                setSingle(j == 0, i, Color.LEVEL);
-                            } else {
-                                setSingle(j == 0, i, Color.OFF);
-                            }
-                        }
-                    }
-                })
+                .onInitialize(() -> setBoth(myColor))
                 .onEnd(() -> setBoth(Color.OFF))
                 .ignoringDisable(true)
-                .withName("Lights.Sides.levelSelection()");
+                .withName("Lights.Sides.setSolidRed()");
         }
+
+        // public Command shooting() {
+        //     return commandBuilder()
+        //         .onExecute(() -> {
+        //             for (int i = 0; i < LENGTH; i++) {
+        //                 for (int j = 0; j <= 1; j++) {
+        //                     boolean blink = true; // selection.isScoring() && (selection.isLeft() ? 0 : 1) == j;
+
+        //                     if ((blink ? RobotController.getRSLState() : true) && i < ((28 / 4) * 1)) {
+        //                         setSingle(j == 0, i, Color.LEVEL);
+        //                     } else {
+        //                         setSingle(j == 0, i, Color.OFF);
+        //                     }
+        //                 }
+        //             }
+        //         })
+        //         .onEnd(() -> setBoth(Color.OFF))
+        //         .ignoringDisable(true)
+        //         .withName("Lights.Sides.levelSelection()");
+        // }
 
         /**
          * Displays the currently selected reef level.
          * @param selection The reef selection.
          */
-        public Command levelSelection(ReefSelection selection) {
-            return commandBuilder()
-                .onExecute(() -> {
-                    for (int i = 0; i < LENGTH; i++) {
-                        for (int j = 0; j <= 1; j++) {
-                            boolean blink = selection.isScoring() && (selection.isLeft() ? 0 : 1) == j;
+        // public Command levelSelection(ReefSelection selection) {
+        //     return commandBuilder()
+        //         .onExecute(() -> {
+        //             for (int i = 0; i < LENGTH; i++) {
+        //                 for (int j = 0; j <= 1; j++) {
+        //                     boolean blink = selection.isScoring() && (selection.isLeft() ? 0 : 1) == j;
 
-                            if (
-                                (blink ? RobotController.getRSLState() : true) && i < ((28 / 4) * selection.getLevel())
-                            ) {
-                                setSingle(j == 0, i, Color.LEVEL);
-                            } else {
-                                setSingle(j == 0, i, Color.OFF);
-                            }
-                        }
-                    }
-                })
-                .onEnd(() -> setBoth(Color.OFF))
-                .ignoringDisable(true)
-                .withName("Lights.Sides.levelSelection()");
-        }
+        //                     if (
+        //                         (blink ? RobotController.getRSLState() : true) && i < ((28 / 4) * selection.getLevel())
+        //                     ) {
+        //                         setSingle(j == 0, i, Color.LEVEL);
+        //                     } else {
+        //                         setSingle(j == 0, i, Color.OFF);
+        //                     }
+        //                 }
+        //             }
+        //         })
+        //         .onEnd(() -> setBoth(Color.OFF))
+        //         .ignoringDisable(true)
+        //         .withName("Lights.Sides.levelSelection()");
+        // }
 
         /**
          * Displays the percentage of the climber deploy position.
@@ -683,101 +633,101 @@ public final class Lights {
          * Lightning McQueen chase: very fast chase using McQueen-esque colors (red, yellow, white).
          * The blob is a multi-LED "bolt" with a bright white tip; designed to run very fast.
          */
-        public Command lightningMcQueenChase() {
-            Mutable<Integer> position = new Mutable<>(0);
-            Mutable<Integer> frameCounter = new Mutable<>(0);
-            Mutable<Integer> direction = new Mutable<>(1); // 1 = forward, -1 = backward
-            final int SPEED = 0; // 0 = extremely fast; increase to slow down
-            final int BLOB_WIDTH = 7; // narrower blob to look more like a car
+        // public Command lightningMcQueenChase() {
+        //     Mutable<Integer> position = new Mutable<>(0);
+        //     Mutable<Integer> frameCounter = new Mutable<>(0);
+        //     Mutable<Integer> direction = new Mutable<>(1); // 1 = forward, -1 = backward
+        //     final int SPEED = 0; // 0 = extremely fast; increase to slow down
+        //     final int BLOB_WIDTH = 7; // narrower blob to look more like a car
 
-            final List<Color> PATTERN = List.of(
-                Color.RED, // center / main body
-                Color.ORANGE_RED, // lightning stripe
-                Color.GOLD, // small highlight
-                Color.ORANGE_RED,
-                Color.RED
-            );
+        //     final List<Color> PATTERN = List.of(
+        //         Color.RED, // center / main body
+        //         Color.ORANGE_RED, // lightning stripe
+        //         Color.GOLD, // small highlight
+        //         Color.ORANGE_RED,
+        //         Color.RED
+        //     );
 
-            final int TOTAL_LEDS = LENGTH * COUNT; // go around sides + top
+        //     final int TOTAL_LEDS = LENGTH * COUNT; // go around sides + top
 
-            return commandBuilder()
-                .onInitialize(() -> {
-                    position.value = 0;
-                    frameCounter.value = 0;
-                    direction.value = 1;
-                })
-                .onExecute(() -> {
-                    // Clear entire buffer (all segments)
-                    for (int i = 0; i < buffer.getLength(); i++) {
-                        buffer.setRGB(i, 0, 0, 0);
-                    }
+        //     return commandBuilder()
+        //         .onInitialize(() -> {
+        //             position.value = 0;
+        //             frameCounter.value = 0;
+        //             direction.value = 1;
+        //         })
+        //         .onExecute(() -> {
+        //             // Clear entire buffer (all segments)
+        //             for (int i = 0; i < buffer.getLength(); i++) {
+        //                 buffer.setRGB(i, 0, 0, 0);
+        //             }
 
-                    // Helper: map a global index [0, TOTAL_LEDS) to the physical buffer and set color
-                    // Global order: Side Left (0..LENGTH-1) -> Top Left -> Top Right -> Side Right
-                    java.util.function.BiConsumer<Integer, int[]> setGlobal = (gi, rgb) -> {
-                        int g = Math.floorMod(gi, TOTAL_LEDS);
-                        int seg = g / LENGTH;
-                        int idx = g % LENGTH;
+        //             // Helper: map a global index [0, TOTAL_LEDS) to the physical buffer and set color
+        //             // Global order: Side Left (0..LENGTH-1) -> Top Left -> Top Right -> Side Right
+        //             java.util.function.BiConsumer<Integer, int[]> setGlobal = (gi, rgb) -> {
+        //                 int g = Math.floorMod(gi, TOTAL_LEDS);
+        //                 int seg = g / LENGTH;
+        //                 int idx = g % LENGTH;
 
-                        switch (seg) {
-                            case 0: // Side left
-                                buffer.setRGB(SIDE_LEFT_BASE + idx, rgb[0], rgb[1], rgb[2]);
-                                break;
-                            case 1: // Top left
-                                buffer.setRGB(TOP_LEFT_BOTTOM_BASE + idx, rgb[0], rgb[1], rgb[2]);
-                                break;
-                            case 2: // Top right
-                                buffer.setRGB(TOP_RIGHT_BOTTOM_BASE + idx, rgb[0], rgb[1], rgb[2]);
-                                break;
-                            case 3: // Side right
-                                buffer.setRGB(SIDE_RIGHT_BASE + idx, rgb[0], rgb[1], rgb[2]);
-                                break;
-                        }
-                    };
+        //                 switch (seg) {
+        //                     case 0: // Side left
+        //                         buffer.setRGB(SIDE_LEFT_BASE + idx, rgb[0], rgb[1], rgb[2]);
+        //                         break;
+        //                     case 1: // Top left
+        //                         buffer.setRGB(TOP_LEFT_BOTTOM_BASE + idx, rgb[0], rgb[1], rgb[2]);
+        //                         break;
+        //                     case 2: // Top right
+        //                         buffer.setRGB(TOP_RIGHT_BOTTOM_BASE + idx, rgb[0], rgb[1], rgb[2]);
+        //                         break;
+        //                     case 3: // Side right
+        //                         buffer.setRGB(SIDE_RIGHT_BASE + idx, rgb[0], rgb[1], rgb[2]);
+        //                         break;
+        //                 }
+        //             };
 
-                    // Draw blob centered at position across the full loop
-                    for (int offset = 0; offset < BLOB_WIDTH; offset++) {
-                        int globalIndex = Math.floorMod(position.value - offset, TOTAL_LEDS);
+        //             // Draw blob centered at position across the full loop
+        //             for (int offset = 0; offset < BLOB_WIDTH; offset++) {
+        //                 int globalIndex = Math.floorMod(position.value - offset, TOTAL_LEDS);
 
-                        Color c = PATTERN.get(Math.min(offset, PATTERN.size() - 1));
-                        double fade = 1.0 - (offset / (double) BLOB_WIDTH); // center brightest
-                        fade = fade * fade; // nonlinear falloff
+        //                 Color c = PATTERN.get(Math.min(offset, PATTERN.size() - 1));
+        //                 double fade = 1.0 - (offset / (double) BLOB_WIDTH); // center brightest
+        //                 fade = fade * fade; // nonlinear falloff
 
-                        int r = (int) (c.r() * fade);
-                        int g = (int) (c.g() * fade);
-                        int b = (int) (c.b() * fade);
+        //                 int r = (int) (c.r() * fade);
+        //                 int g = (int) (c.g() * fade);
+        //                 int b = (int) (c.b() * fade);
 
-                        setGlobal.accept(globalIndex, new int[] { r, g, b });
-                    }
+        //                 setGlobal.accept(globalIndex, new int[] { r, g, b });
+        //             }
 
-                    // Small orange tip ahead of the blob
-                    int tipIndex = Math.floorMod(position.value + 1, TOTAL_LEDS);
-                    int tipR = (int) (Color.ORANGE.r() * 0.95);
-                    int tipG = (int) (Color.ORANGE.g() * 0.95);
-                    int tipB = (int) (Color.ORANGE.b() * 0.95);
-                    setGlobal.accept(tipIndex, new int[] { tipR, tipG, tipB });
+        //             // Small orange tip ahead of the blob
+        //             int tipIndex = Math.floorMod(position.value + 1, TOTAL_LEDS);
+        //             int tipR = (int) (Color.ORANGE.r() * 0.95);
+        //             int tipG = (int) (Color.ORANGE.g() * 0.95);
+        //             int tipB = (int) (Color.ORANGE.b() * 0.95);
+        //             setGlobal.accept(tipIndex, new int[] { tipR, tipG, tipB });
 
-                    // Advance position with bounce-back behavior
-                    if (frameCounter.value++ >= SPEED) {
-                        frameCounter.value = 0;
-                        position.value += direction.value;
+        //             // Advance position with bounce-back behavior
+        //             if (frameCounter.value++ >= SPEED) {
+        //                 frameCounter.value = 0;
+        //                 position.value += direction.value;
                         
-                        // Bounce back when hitting either end
-                        if (position.value >= TOTAL_LEDS - 1) {
-                            position.value = TOTAL_LEDS - 1;
-                            direction.value = -1;
-                        } else if (position.value <= 0) {
-                            position.value = 0;
-                            direction.value = 1;
-                        }
-                    }
-                })
-                .onEnd(() -> {
-                    for (int i = 0; i < buffer.getLength(); i++) buffer.setRGB(i, 0, 0, 0);
-                })
-                .ignoringDisable(true)
-                .withName("Lights.Sides.lightningMcQueenChase()");
-        }
+        //                 // Bounce back when hitting either end
+        //                 if (position.value >= TOTAL_LEDS - 1) {
+        //                     position.value = TOTAL_LEDS - 1;
+        //                     direction.value = -1;
+        //                 } else if (position.value <= 0) {
+        //                     position.value = 0;
+        //                     direction.value = 1;
+        //                 }
+        //             }
+        //         })
+        //         .onEnd(() -> {
+        //             for (int i = 0; i < buffer.getLength(); i++) buffer.setRGB(i, 0, 0, 0);
+        //         })
+        //         .ignoringDisable(true)
+        //         .withName("Lights.Sides.lightningMcQueenChase()");
+        // }
 
         /**
          * Fade animation that cycles through: OFF ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ color1 fades in ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ color1 fades out ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ OFF ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ color2 fades in ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ color2 fades out ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ repeat
@@ -955,6 +905,20 @@ public final class Lights {
                 .withName("Lights.Top.setSolidRed()");
         }
 
+        public Command setColor(Color myColor, BooleanSupplier inRange) {
+            return commandBuilder()
+                .onExecute(() -> {
+                    if (inRange.getAsBoolean()){
+                        set(myColor);
+                    }
+                    else {
+                        set(Color.OFF);
+                    }
+                })
+                .onEnd(() -> set(Color.OFF))
+                .ignoringDisable(true)
+                .withName("Lights.Top.setColor()");
+        }
         
         /**
          * Displays the pre-match animation.
@@ -1046,8 +1010,6 @@ public final class Lights {
                 .ignoringDisable(true)
                 .withName("Lights.Top.preMatch()");
         }
-
-       
 
         /**
          * Turns the lights off.
@@ -1292,7 +1254,14 @@ public final class Lights {
                 .withName("Lights.Top.Left.Top.setSolidRed()");
         }
 
-        
+        public Command setColor(Color myColor) {
+            return commandBuilder()
+                .onExecute(() -> set(myColor))
+                .onEnd(() -> set(Color.OFF))
+                .ignoringDisable(true)
+                .withName("Lights.Sides.setSolidRed()");
+        }
+
         /**
          * Displays the pre-match animation.
          * @param robotPose The robot's current pose.
@@ -1629,7 +1598,13 @@ public final class Lights {
                 .withName("Lights.Top.Right.Bottom.setSolidRed()");
         }
 
-      
+        public Command setColor(Color myColor) {
+            return commandBuilder()
+                .onInitialize(() -> set(myColor))
+                .onEnd(() -> set(Color.OFF))
+                .ignoringDisable(true)
+                .withName("Lights.Sides.setSolidRed()");
+        }
 
         /**
          * Displays the pre-match animation.
@@ -1966,7 +1941,14 @@ public final class Lights {
                 .withName("Lights.Top.Right.Top.setSolidRed()");
         }
 
-        
+        public Command setColor(Color myColor) {
+            return commandBuilder()
+                .onExecute(() -> set(myColor))
+                .onEnd(() -> set(Color.OFF))
+                .ignoringDisable(true)
+                .withName("Lights.Sides.setSolidRed()");
+        }
+
         /**
          * Displays the pre-match animation.
          * @param robotPose The robot's current pose.
