@@ -75,13 +75,17 @@ public final class Robot extends LoggedRobot {
 
         // Initialize controllers
         driver = new CommandXboxController(Constants.DRIVER);
-        driver.a().whileTrue(krakenTest.positionMotor());
-        driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
-        driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
+        // driver.a().whileTrue(krakenTest.positionMotor());
+        // driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
+        // driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
         driver.b().whileTrue(lights.topLeftBottom.setColor(Lights.Color.GOOSE, cookieFinder::inRange));
         // driver.b().whileTrue(krakenTest.distanceBalance(() -> cookieFinder.getSensor().getDistance().getValueAsDouble() - .02));
         // driver.b().onTrue(playMusic("holydriver").ignoringDisable(true));
         // coDriver = new CommandXboxController(Constants.CO_DRIVER);
+
+        driver.a().whileTrue(krakenTest.slowSpin());
+        driver.x().whileTrue(krakenTest.mediumSpin());
+        driver.y().whileTrue(krakenTest.fastSpin());
 
         // Set default commands
         // swerve.setDefaultCommand(swerve.drive(this::driverX, this::driverY, this::driverAngular));
@@ -143,12 +147,12 @@ public final class Robot extends LoggedRobot {
         lights.topRightBottom.convergeToMiddle(Lights.Color.SHOOTING)));
         driver.povRight().whileTrue(lights.sides
             .gradientChase(Lights.Color.RED));
-    driver.y().whileTrue(parallel(
-        lights.topLeftTop.knightRider(Lights.Color.BLUE, Lights.Color.RED),
-        lights.topLeftBottom.knightRider(Lights.Color.BLUE, Lights.Color.RED),
-        lights.topRightTop.knightRider(Lights.Color.BLUE, Lights.Color.RED),
-        lights.topRightBottom.knightRider(Lights.Color.BLUE, Lights.Color.RED),
-        lights.sides.fade(Lights.Color.RED,Lights.Color.BLUE)));
+    // driver.y().whileTrue(parallel(
+    //     lights.topLeftTop.knightRider(Lights.Color.BLUE, Lights.Color.RED),
+    //     lights.topLeftBottom.knightRider(Lights.Color.BLUE, Lights.Color.RED),
+    //     lights.topRightTop.knightRider(Lights.Color.BLUE, Lights.Color.RED),
+    //     lights.topRightBottom.knightRider(Lights.Color.BLUE, Lights.Color.RED),
+    //     lights.sides.fade(Lights.Color.RED,Lights.Color.BLUE)));
         
         driver.rightTrigger().whileTrue(routines.shootingLights());
         // driver.b().whileTrue(routines.selfDriveLights());
