@@ -16,6 +16,8 @@ public final class Constants {
 
     public static final int DRIVER = 0;
     public static final int CO_DRIVER = 1;
+    public static final int ELEVATOR_MOTOR_LEAD = 20;
+    public static final int ELEVATOR_MOTOR_FOLLOW = 21;
 
     public static final CameraConfig[] CAMERAS = {
         new CameraConfig(

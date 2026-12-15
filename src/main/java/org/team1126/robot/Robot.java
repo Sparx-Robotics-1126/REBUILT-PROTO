@@ -16,6 +16,7 @@ import org.team1126.lib.logging.LoggedRobot;
 import org.team1126.lib.logging.Profiler;
 import org.team1126.robot.commands.Routines;
 import org.team1126.robot.subsystems.CookieFinder;
+import org.team1126.robot.subsystems.Elevator;
 import org.team1126.robot.subsystems.KrakenTest;
 import org.team1126.robot.subsystems.Lights;
 import org.team1126.robot.subsystems.MotorSubsystem;
@@ -37,6 +38,7 @@ public final class Robot extends LoggedRobot {
     // public final MotorSubsystem motorSub;
 
     // public final ReefSelection selection;
+    public final Elevator elevator;
     public final KrakenTest krakenTest;
     public final Routines routines;
     // public final Autos autos;
@@ -59,6 +61,7 @@ public final class Robot extends LoggedRobot {
         // Initialize subsystems
         //   orchestra = new Orchestra();
         lights = new Lights();
+        elevator = new Elevator();
         krakenTest = new KrakenTest();
         // krakenTest.applyOrchestra(orchestra);
         // swerve = new Swerve();
@@ -75,9 +78,27 @@ public final class Robot extends LoggedRobot {
 
         // Initialize controllers
         driver = new CommandXboxController(Constants.DRIVER);
-        driver.a().whileTrue(krakenTest.positionMotor());
-        driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
-        driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
+
+        // Elevator test-platform bindings. Each press steps the carriage by the
+        // "Jog Increment (in)" tunable (1 inch to start) and the Spark holds the
+        // new height, so these are onTrue one-shots rather than whileTrue.
+        //
+        //        (Y) up
+        //          |
+        //  (X)           (B)
+        //  zero          home
+        //          |
+        //        (A) down
+        driver.y().onTrue(elevator.jogUp());
+        driver.a().onTrue(elevator.jogDown());
+        driver.b().onTrue(elevator.home());
+        // Push the carriage to the bottom stop by hand, then press X to zero it.
+        // ignoringDisable so it works with the robot disabled.
+        driver.x().onTrue(elevator.zeroHeightHere().ignoringDisable(true));
+
+        // driver.a().whileTrue(krakenTest.positionMotor());
+        // driver.y().whileTrue(krakenTest.zeroMotorPositionCommand());
+        // driver.x().whileTrue(krakenTest.spinMotor(cookieFinder::getDistance));
         driver.b().whileTrue(lights.topLeftBottom.setColor(Lights.Color.GOOSE, cookieFinder::inRange));
         // driver.b().whileTrue(krakenTest.distanceBalance(() -> cookieFinder.getSensor().getDistance().getValueAsDouble() - .02));
         // driver.b().onTrue(playMusic("holydriver").ignoringDisable(true));
